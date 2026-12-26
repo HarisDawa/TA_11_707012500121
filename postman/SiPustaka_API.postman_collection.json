@@ -1,0 +1,608 @@
+{
+  "info": {
+    "name": "SiPustaka API",
+    "_postman_id": "70701250-0121-4000-8000-sipustaka0011",
+    "description": "Collection pengujian REST API SiPustaka (Modul 11) - Ahmad Haris Dawaa'ul Qulub (707012500121)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "andi_token",
+      "value": ""
+    },
+    {
+      "key": "book_id",
+      "value": "1"
+    },
+    {
+      "key": "loan_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"email\": \"budi@example.com\",\n  \"password\": \"praktikum123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/auth/register"
+          }
+        },
+        {
+          "name": "Login (menyimpan token otomatis)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.access_token) pm.collectionVariables.set('token', json.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"budi@example.com\",\n  \"password\": \"praktikum123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/auth/login"
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/auth/logout"
+          }
+        },
+        {
+          "name": "Login Andi (menyimpan andi_token untuk tes 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.access_token) pm.collectionVariables.set('andi_token', json.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"andi@example.com\",\n  \"password\": \"praktikum123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "Daftar buku (publik)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/books"
+          }
+        },
+        {
+          "name": "Detail buku (publik)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/books/{{book_id}}"
+          }
+        },
+        {
+          "name": "Tambah buku + cover opsional",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "judul",
+                  "value": "Pemrograman Laravel REST API",
+                  "type": "text"
+                },
+                {
+                  "key": "penulis",
+                  "value": "Ahmad Haris",
+                  "type": "text"
+                },
+                {
+                  "key": "penerbit",
+                  "value": "Telkom University Press",
+                  "type": "text"
+                },
+                {
+                  "key": "tahun_terbit",
+                  "value": "2026",
+                  "type": "text"
+                },
+                {
+                  "key": "stok",
+                  "value": "12",
+                  "type": "text"
+                },
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{base_url}}/books"
+          }
+        },
+        {
+          "name": "Ubah buku + cover (form-data method spoofing)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PATCH",
+                  "type": "text"
+                },
+                {
+                  "key": "judul",
+                  "value": "Pemrograman Laravel REST API (Edisi Revisi)",
+                  "type": "text"
+                },
+                {
+                  "key": "stok",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{base_url}}/books/{{book_id}}"
+          }
+        },
+        {
+          "name": "Buka cover (publik)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/books/{{book_id}}/cover"
+          }
+        },
+        {
+          "name": "Validasi cover format salah (pilih selain JPG/PNG)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "judul",
+                  "value": "Tes Format Salah",
+                  "type": "text"
+                },
+                {
+                  "key": "penulis",
+                  "value": "Penulis",
+                  "type": "text"
+                },
+                {
+                  "key": "penerbit",
+                  "value": "Penerbit",
+                  "type": "text"
+                },
+                {
+                  "key": "tahun_terbit",
+                  "value": "2026",
+                  "type": "text"
+                },
+                {
+                  "key": "stok",
+                  "value": "5",
+                  "type": "text"
+                },
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{base_url}}/books"
+          }
+        },
+        {
+          "name": "Validasi cover lebih dari 2 MB",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "judul",
+                  "value": "Tes Ukuran Lebih 2 MB",
+                  "type": "text"
+                },
+                {
+                  "key": "penulis",
+                  "value": "Penulis",
+                  "type": "text"
+                },
+                {
+                  "key": "penerbit",
+                  "value": "Penerbit",
+                  "type": "text"
+                },
+                {
+                  "key": "tahun_terbit",
+                  "value": "2026",
+                  "type": "text"
+                },
+                {
+                  "key": "stok",
+                  "value": "5",
+                  "type": "text"
+                },
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{base_url}}/books"
+          }
+        },
+        {
+          "name": "Validasi stok salah (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"Tes Validasi Stok\",\n  \"penulis\": \"Penulis\",\n  \"penerbit\": \"Penerbit\",\n  \"tahun_terbit\": 2026,\n  \"stok\": \"banyak\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/books"
+          }
+        },
+        {
+          "name": "Hapus buku",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/books/{{book_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Loans",
+      "item": [
+        {
+          "name": "Daftar peminjaman milik sendiri",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/loans"
+          }
+        },
+        {
+          "name": "Tambah peminjaman",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"book_id\": 1,\n  \"tanggal_pinjam\": \"2026-12-03\",\n  \"tanggal_kembali\": null,\n  \"status\": \"Dipinjam\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/loans"
+          }
+        },
+        {
+          "name": "Detail peminjaman",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/loans/{{loan_id}}"
+          }
+        },
+        {
+          "name": "Ubah peminjaman",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Dikembalikan\",\n  \"tanggal_kembali\": \"2026-12-05\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/loans/{{loan_id}}"
+          }
+        },
+        {
+          "name": "Hapus peminjaman",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/loans/{{loan_id}}"
+          }
+        },
+        {
+          "name": "Tes 403 - Andi mencoba melihat peminjaman Budi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{andi_token}}"
+              }
+            ],
+            "url": "{{base_url}}/loans/{{loan_id}}"
+          }
+        },
+        {
+          "name": "Tes 403 - Andi mencoba mengubah peminjaman Budi",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{andi_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Dikembalikan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/loans/{{loan_id}}"
+          }
+        },
+        {
+          "name": "Tes 403 - Andi mencoba menghapus peminjaman Budi",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{andi_token}}"
+              }
+            ],
+            "url": "{{base_url}}/loans/{{loan_id}}"
+          }
+        }
+      ]
+    }
+  ]
+}
